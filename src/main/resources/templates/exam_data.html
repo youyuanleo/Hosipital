@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>血肿检查数据</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .welcome-bar {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-message {
+            font-size: 18px;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .patient-id {
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .exam-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .exam-table th, .exam-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        .exam-table th {
+            background-color: #f2f2f2;
+            position: sticky;
+            top: 0;
+        }
+        .exam-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .exam-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        .action-buttons {
+            margin-top: 20px;
+            text-align: right;
+        }
+        button {
+            padding: 8px 16px;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            border: none;
+        }
+        .back-btn {
+            background: #6c757d;
+            color: white;
+        }
+        .detail-btn {
+            background: #2196F3;
+            color: white;
+        }
+        .region-header {
+            background-color: #e3f2fd !important;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 欢迎信息栏 -->
+    <div class="welcome-bar">
+        <div class="welcome-message">
+            欢迎回来，<span id="doctorName" th:text="${doctor.d_Name}"></span>医生！
+        </div>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+    </div>
+
+    <h1>血肿检查数据</h1>
+    <div class="patient-id">患者ID: <span id="patientId"></span></div>
+
+    <table class="exam-table">
+        <thead>
+        <tr>
+            <th rowspan="2">检查流水号</th>
+            <th rowspan="2">检查日期</th>
+            <th rowspan="2">血肿体积(ml/10⁻³)</th>
+            <th colspan="5" class="region-header">右侧区域比例(%)</th>
+            <th colspan="5" class="region-header">左侧区域比例(%)</th>
+            <th rowspan="2">操作</th>
+        </tr>
+        <tr>
+            <!-- 右侧区域 -->
+            <th class="region-header">ACA</th>
+            <th class="region-header">MCA</th>
+            <th class="region-header">PCA</th>
+            <th class="region-header">脑桥延髓</th>
+            <th class="region-header">小脑</th>
+            <!-- 左侧区域 -->
+            <th class="region-header">ACA</th>
+            <th class="region-header">MCA</th>
+            <th class="region-header">PCA</th>
+            <th class="region-header">脑桥延髓</th>
+            <th class="region-header">小脑</th>
+        </tr>
+        </thead>
+        <tbody id="examDataTable">
+        <!-- 数据将通过JavaScript动态填充 -->
+        </tbody>
+    </table>
+
+    <div class="action-buttons">
+        <button class="back-btn" id="backToDetailBtn">返回患者详情</button>
+    </div>
+</div>
+
+<script>
+    // 从URL获取患者ID
+    const urlParams = new URLSearchParams(window.location.search);
+    const patientId = urlParams.get('patientId');
+    document.getElementById('patientId').textContent = patientId || '未知';
+
+    if (patientId) {
+        fetch(`/api/patients/hematoma-exam-data?patientId=${patientId}`)
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('examDataTable');
+
+                if (data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="14" style="text-align: center;">暂无检查数据</td></tr>';
+                    return;
+                }
+
+                data.forEach(exam => {
+                    const row = document.createElement('tr');
+
+                    // 检查流水号
+                    const examIdCell = document.createElement('td');
+                    examIdCell.textContent = exam.examId;
+                    row.appendChild(examIdCell);
+
+                    // 检查日期 - 修改为使用examTime字段
+                    const examDateCell = document.createElement('td');
+                    examDateCell.textContent = exam.examTime ? formatDateTime(exam.examTime) : '-';
+                    row.appendChild(examDateCell);
+
+                    // 血肿总体积
+                    const hmVolumeCell = document.createElement('td');
+                    hmVolumeCell.textContent = exam.hmVolume !== null ? exam.hmVolume.toFixed(2) : '-';
+                    row.appendChild(hmVolumeCell);
+
+                    // 右侧区域比例
+                    appendRatioCell(row, exam.hmAcaRRatio);
+                    appendRatioCell(row, exam.hmMcaRRatio);
+                    appendRatioCell(row, exam.hmPcaRRatio);
+                    appendRatioCell(row, exam.hmPonsMedullaRRatio);
+                    appendRatioCell(row, exam.hmCerebellumRRatio);
+
+                    // 左侧区域比例
+                    appendRatioCell(row, exam.hmAcaLRatio);
+                    appendRatioCell(row, exam.hmMcaLRatio);
+                    appendRatioCell(row, exam.hmPcaLRatio);
+                    appendRatioCell(row, exam.hmPonsMedullaLRatio);
+                    appendRatioCell(row, exam.hmCerebellumLRatio);
+
+                    // 操作按钮
+                    const actionCell = document.createElement('td');
+                    const detailBtn = document.createElement('button');
+                    detailBtn.className = 'detail-btn';
+                    detailBtn.textContent = '详情';
+                    detailBtn.onclick = () => viewExamDetail(exam.examId);
+                    actionCell.appendChild(detailBtn);
+                    row.appendChild(actionCell);
+
+                    tableBody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('获取检查数据失败:', error);
+                const tableBody = document.getElementById('examDataTable');
+                tableBody.innerHTML = '<tr><td colspan="14" style="text-align: center;">加载数据失败</td></tr>';
+            });
+    } else {
+        alert('无效的患者ID');
+        window.location.href = 'patient-list.html';
+    }
+
+    // 新的日期时间格式化函数
+    function formatDateTime(dateTimeStr) {
+        if (!dateTimeStr) return '-';
+
+        try {
+            const date = new Date(dateTimeStr.includes(' ') ? dateTimeStr.replace(' ', 'T') : dateTimeStr);
+            return isNaN(date.getTime()) ? '-' :
+                date.toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                }).replace(/\//g, '-');
+        } catch {
+            return '-';
+        }
+    }
+
+    // 添加比例单元格
+    function appendRatioCell(row, value) {
+        const cell = document.createElement('td');
+        cell.textContent = value !== null ? (value * 100).toFixed(1) : '-';
+        row.appendChild(cell);
+    }
+
+    // 返回患者详情页
+    document.getElementById('backToDetailBtn').addEventListener('click', function() {
+        window.location.href = `/patient-detail?id=${patientId}`;
+    });
+
+    // 退出登录
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            window.location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>患者信息管理系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .welcome-bar {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-message {
+            font-size: 18px;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-top: 0;
+        }
+        .search-panel {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .search-item {
+            flex: 1;
+            min-width: 200px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .search-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .search-item input, .search-item select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .search-buttons {
+            text-align: right;
+            margin-top: 10px;
+        }
+        .action-bar {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .logout-btn {
+            background-color: #f44336;
+        }
+        .logout-btn:hover {
+            background-color: #d32f2f;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .history-status {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        .history-true {
+            background-color: #e74c3c;
+        }
+        .history-false {
+            background-color: #2ecc71;
+        }
+        .action-cell {
+            white-space: nowrap;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .pagination button {
+            margin: 0 5px;
+        }
+        .active-page {
+            background-color: #007bff;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 50%;
+            border-radius: 5px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn-group {
+            text-align: right;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="welcome-bar">
+        <div class="welcome-message">
+            欢迎回来，<span th:text="${doctor.d_Name}"></span>医生！
+        </div>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+    </div>
+
+    <h1>患者信息管理系统</h1>
+
+    <div class="search-panel">
+        <h3>患者信息查询</h3>
+        <div class="search-row">
+            <div class="search-item">
+                <label for="searchPatientId">患者ID</label>
+                <input type="text" id="searchPatientId" placeholder="输入患者ID">
+            </div>
+            <div class="search-item">
+                <label for="searchAge">年龄</label>
+                <input type="number" id="searchAge" placeholder="输入年龄">
+            </div>
+            <div class="search-item">
+                <label for="searchGender">性别</label>
+                <select id="searchGender">
+                    <option value="">全部</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+            </div>
+        </div>
+        <div class="search-row">
+            <div class="search-item">
+                <label for="searchHypertension">高血压病史</label>
+                <select id="searchHypertension">
+                    <option value="">全部</option>
+                    <option value="true">有</option>
+                    <option value="false">无</option>
+                </select>
+            </div>
+            <div class="search-item">
+                <label for="searchDiabetes">糖尿病史</label>
+                <select id="searchDiabetes">
+                    <option value="">全部</option>
+                    <option value="true">有</option>
+                    <option value="false">无</option>
+                </select>
+            </div>
+            <div class="search-item">
+                <label for="searchAfHistory">房颤史</label>
+                <select id="searchAfHistory">
+                    <option value="">全部</option>
+                    <option value="true">有</option>
+                    <option value="false">无</option>
+                </select>
+            </div>
+        </div>
+        <div class="search-row">
+            <div class="search-item">
+                <label for="searchChdHistory">冠心病史</label>
+                <select id="searchChdHistory">
+                    <option value="">全部</option>
+                    <option value="true">有</option>
+                    <option value="false">无</option>
+                </select>
+            </div>
+            <div class="search-item">
+                <label for="searchAlcoholHistory">饮酒史</label>
+                <select id="searchAlcoholHistory">
+                    <option value="">全部</option>
+                    <option value="true">有</option>
+                    <option value="false">无</option>
+                </select>
+            </div>
+            <div class="search-item">
+                <label for="searchSmoking">吸烟史</label>
+                <select id="searchSmoking">
+                    <option value="">全部</option>
+                    <option value="true">有</option>
+                    <option value="false">无</option>
+                </select>
+            </div>
+        </div>
+        <div class="search-buttons">
+            <button onclick="searchPatients()">查询</button>
+            <button onclick="resetSearch()">重置</button>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button onclick="showAddForm()">添加患者</button>
+        <div>
+            每页显示:
+            <select id="pageSize" onchange="changePageSize()">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+    </div>
+
+    <table id="patientTable">
+        <thead>
+        <tr>
+            <th>患者ID</th>
+            <th>年龄</th>
+            <th>性别</th>
+            <th>高血压</th>
+            <th>糖尿病</th>
+            <th>房颤史</th>
+            <th>冠心病史</th>
+            <th>饮酒史</th>
+            <th>吸烟史</th>
+            <th class="action-cell">操作</th>
+        </tr>
+        </thead>
+        <tbody id="patientTableBody">
+        <!-- 患者数据将通过JS动态加载 -->
+        </tbody>
+    </table>
+
+    <div class="pagination" id="pagination">
+        <button onclick="prevPage()">上一页</button>
+        <button onclick="nextPage()">下一页</button>
+    </div>
+</div>
+
+<!-- 添加/编辑患者的模态框 -->
+<div id="patientModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">添加患者</h2>
+        <form id="patientForm">
+            <input type="hidden" id="patientId">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="patientIdInput">患者ID:</label>
+                    <input type="text" id="patientIdInput" required>
+                </div>
+                <div class="form-group">
+                    <label for="firstExamId">首次检查流水号:</label>
+                    <input type="text" id="firstExamId">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="age">年龄:</label>
+                    <input type="number" id="age" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">性别:</label>
+                    <select id="gender" required>
+                        <option value="">请选择</option>
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>病史信息</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hypertensionHistory">高血压病史:</label>
+                        <select id="hypertensionHistory">
+                            <option value="false">无</option>
+                            <option value="true">有</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="diabetesHistory">糖尿病史:</label>
+                        <select id="diabetesHistory">
+                            <option value="false">无</option>
+                            <option value="true">有</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="afHistory">房颤史:</label>
+                        <select id="afHistory">
+                            <option value="false">无</option>
+                            <option value="true">有</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="chdHistory">冠心病史:</label>
+                        <select id="chdHistory">
+                            <option value="false">无</option>
+                            <option value="true">有</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="alcoholHistory">饮酒史:</label>
+                        <select id="alcoholHistory">
+                            <option value="false">无</option>
+                            <option value="true">有</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="smokingHistory">吸烟史:</label>
+                        <select id="smokingHistory">
+                            <option value="false">无</option>
+                            <option value="true">有</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" onclick="closeModal()">取消</button>
+                <button type="button" onclick="savePatient()">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 全局变量
+    let currentAction = 'add'; // 'add' 或 'edit'
+    let currentPage = 1;
+    let pageSize = 10;
+    let totalPatients = 0;
+    let searchCondition = {};
+
+    // 页面加载时获取患者列表
+    window.onload = function() {
+        loadPatients();
+    };
+
+    // 加载患者数据
+    function loadPatients() {
+        // 构建查询参数
+        const params = new URLSearchParams();
+        params.append('pageNum', currentPage);
+        params.append('pageSize', pageSize);
+
+        // 添加搜索条件（只添加有值的条件）
+        if (searchCondition.patientId) params.append('patientId', searchCondition.patientId);
+        if (searchCondition.age) params.append('age', searchCondition.age);
+        if (searchCondition.gender) params.append('gender', searchCondition.gender);
+        if (searchCondition.hypertensionHistory !== undefined) {
+            params.append('hypertensionHistory', searchCondition.hypertensionHistory);
+        }
+        if (searchCondition.diabetesHistory !== undefined) {
+            params.append('diabetesHistory', searchCondition.diabetesHistory);
+        }
+        if (searchCondition.afHistory !== undefined) {
+            params.append('afHistory', searchCondition.afHistory);
+        }
+        if (searchCondition.chdHistory !== undefined) {
+            params.append('chdHistory', searchCondition.chdHistory);
+        }
+        if (searchCondition.alcoholHistory !== undefined) {
+            params.append('alcoholHistory', searchCondition.alcoholHistory);
+        }
+        if (searchCondition.smokingHistory !== undefined) {
+            params.append('smokingHistory', searchCondition.smokingHistory);
+        }
+
+        // 发送请求
+        fetch(`/api/patients/page?${params.toString()}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('加载患者数据失败');
+                }
+                return response.json();
+            })
+            .then(data => {
+                renderPatientTable(data);
+
+                // 获取总数
+                return fetch(`/api/patients/count?${params.toString()}`);
+            })
+            .then(response => response.json())
+            .then(count => {
+                totalPatients = count;
+                renderPagination();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert(error.message);
+            });
+    }
+
+    // 渲染患者表格
+    function renderPatientTable(patients) {
+        const tableBody = document.getElementById('patientTableBody');
+        tableBody.innerHTML = '';
+
+        patients.forEach(patient => {
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+                    <td>${patient.patientId}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.gender}</td>
+                    <td><span class="history-status ${patient.hypertensionHistory ? 'history-true' : 'history-false'}">
+                        ${patient.hypertensionHistory ? '有' : '无'}
+                    </span></td>
+                    <td><span class="history-status ${patient.diabetesHistory ? 'history-true' : 'history-false'}">
+                        ${patient.diabetesHistory ? '有' : '无'}
+                    </span></td>
+                    <td><span class="history-status ${patient.afHistory ? 'history-true' : 'history-false'}">
+                        ${patient.afHistory ? '有' : '无'}
+                    </span></td>
+                    <td><span class="history-status ${patient.chdHistory ? 'history-true' : 'history-false'}">
+                        ${patient.chdHistory ? '有' : '无'}
+                    </span></td>
+                    <td><span class="history-status ${patient.alcoholHistory ? 'history-true' : 'history-false'}">
+                        ${patient.alcoholHistory ? '有' : '无'}
+                    </span></td>
+                    <td><span class="history-status ${patient.smokingHistory ? 'history-true' : 'history-false'}">
+                        ${patient.smokingHistory ? '有' : '无'}
+                    </span></td>
+                    <td class="action-cell">
+                        <button onclick="showEditForm('${patient.patientId}')">编辑</button>
+                        <button onclick="showDetail('${patient.patientId}')">详情</button>
+                        <button onclick="deletePatient('${patient.patientId}')">删除</button>
+                    </td>
+                `;
+
+            tableBody.appendChild(row);
+        });
+    }
+
+    // 渲染分页控件
+    function renderPagination() {
+        const paginationDiv = document.getElementById('pagination');
+        const totalPages = Math.ceil(totalPatients / pageSize);
+        // 清空所有内容
+        paginationDiv.innerHTML = '';
+
+        // 创建上一页按钮
+        const prevBtn = document.createElement('button');
+        prevBtn.textContent = '上一页';
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = prevPage;
+        paginationDiv.appendChild(prevBtn);
+
+        // 显示当前页信息
+        const pageInfo = document.createElement('span');
+        pageInfo.textContent = ` 第 ${currentPage} 页/共 ${totalPages} 页 `;
+        pageInfo.style.margin = '0 10px';
+        paginationDiv.appendChild(pageInfo);
+
+        // 创建下一页按钮
+        const nextBtn = document.createElement('button');
+        nextBtn.textContent = '下一页';
+        nextBtn.disabled = currentPage >= totalPages;
+        nextBtn.onclick = nextPage;
+        paginationDiv.appendChild(nextBtn);
+    }
+
+    // 上一页
+    function prevPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            loadPatients();
+        }
+    }
+
+    // 下一页
+    function nextPage() {
+        const totalPages = Math.ceil(totalPatients / pageSize);
+        if (currentPage < totalPages) {
+            currentPage++;
+            loadPatients();
+        }
+    }
+
+    // 改变每页显示数量
+    function changePageSize() {
+        pageSize = parseInt(document.getElementById('pageSize').value);
+        currentPage = 1;
+        loadPatients();
+    }
+    function showDetail(patientId) {
+        window.location.href = `/patient-detail?id=${patientId}`;
+    }
+    // 查询患者
+    function searchPatients() {
+        searchCondition = {
+            patientId: document.getElementById('searchPatientId').value || undefined,
+            age: document.getElementById('searchAge').value ?
+                parseInt(document.getElementById('searchAge').value) : undefined,
+            gender: document.getElementById('searchGender').value || undefined,
+            hypertensionHistory: getBooleanSearchValue('searchHypertension'),
+            diabetesHistory: getBooleanSearchValue('searchDiabetes'),
+            afHistory: getBooleanSearchValue('searchAfHistory'),
+            chdHistory: getBooleanSearchValue('searchChdHistory'),
+            alcoholHistory: getBooleanSearchValue('searchAlcoholHistory'),
+            smokingHistory: getBooleanSearchValue('searchSmoking')
+        };
+
+        currentPage = 1;
+        loadPatients();
+    }
+
+    // 辅助函数：获取布尔类型搜索值
+    function getBooleanSearchValue(elementId) {
+        const value = document.getElementById(elementId).value;
+        return value === '' ? undefined : value === 'true';
+    }
+
+    // 重置查询
+    function resetSearch() {
+        document.getElementById('searchPatientId').value = '';
+        document.getElementById('searchAge').value = '';
+        document.getElementById('searchGender').value = '';
+        document.getElementById('searchHypertension').value = '';
+        document.getElementById('searchDiabetes').value = '';
+        document.getElementById('searchAfHistory').value = '';
+        document.getElementById('searchChdHistory').value = '';
+        document.getElementById('searchAlcoholHistory').value = '';
+        document.getElementById('searchSmoking').value = '';
+
+        searchCondition = {};
+        currentPage = 1;
+        loadPatients();
+    }
+
+    // 显示添加表单
+    function showAddForm() {
+        currentAction = 'add';
+        document.getElementById('modalTitle').textContent = '添加患者';
+        document.getElementById('patientForm').reset();
+        document.getElementById('patientIdInput').removeAttribute('readonly');
+        document.getElementById('patientModal').style.display = 'block';
+    }
+
+    //显示编辑表单
+    function showEditForm(patientId) {
+        currentAction = 'edit';
+        document.getElementById('modalTitle').textContent = '编辑患者';
+        document.getElementById('patientForm').reset();
+        document.getElementById('patientIdInput').setAttribute('readonly', true);
+
+        fetch(`/api/patients/${patientId}`)
+            .then(response => response.json())
+            .then(data => {
+                // 从返回的数据中获取patient对象
+                const patient = data.patient;
+
+                // 填充表单字段
+                document.getElementById('patientIdInput').value = patient.patientId;
+                document.getElementById('firstExamId').value = patient.firstExamId || '';
+                document.getElementById('age').value = patient.age;
+                document.getElementById('gender').value = patient.gender || '';
+                document.getElementById('hypertensionHistory').value = patient.hypertensionHistory ? 'true' : 'false';
+                document.getElementById('diabetesHistory').value = patient.diabetesHistory ? 'true' : 'false';
+                document.getElementById('afHistory').value = patient.afHistory ? 'true' : 'false';
+                document.getElementById('chdHistory').value = patient.chdHistory ? 'true' : 'false';
+                document.getElementById('alcoholHistory').value = patient.alcoholHistory ? 'true' : 'false';
+                document.getElementById('smokingHistory').value = patient.smokingHistory ? 'true' : 'false';
+                // 如果有显示概率的字段，可以这样设置
+                // document.getElementById('probabilityField').value = probability || '';
+
+                document.getElementById('patientModal').style.display = 'block';
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    // 保存患者信息
+    function savePatient() {
+        const patient = {
+            patientId: document.getElementById('patientIdInput').value,
+            firstExamId: document.getElementById('firstExamId').value,
+            age: parseInt(document.getElementById('age').value),
+            gender: document.getElementById('gender').value,
+            hypertensionHistory: document.getElementById('hypertensionHistory').value === 'true',
+            diabetesHistory: document.getElementById('diabetesHistory').value === 'true',
+            afHistory: document.getElementById('afHistory').value === 'true',
+            chdHistory: document.getElementById('chdHistory').value === 'true',
+            alcoholHistory: document.getElementById('alcoholHistory').value === 'true',
+            smokingHistory: document.getElementById('smokingHistory').value === 'true',
+            // 其他字段...
+        };
+
+        const url = currentAction === 'add' ? '/api/patients' : `/api/patients/${patient.patientId}`;
+        const method = currentAction === 'add' ? 'POST' : 'PUT';
+
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(patient)
+        })
+            .then(response => {
+                if (response.ok) {
+                    closeModal();
+                    loadPatients();
+                    alert('操作成功');
+                } else {
+                    response.json().then(data => {
+                        alert(`操作失败: ${data.message || '未知错误'}`);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('网络错误，请重试');
+            });
+    }
+
+    // 删除患者
+    function deletePatient(patientId) {
+        if (confirm('确定要删除此患者吗？')) {
+            fetch(`/api/patients/${patientId}`, {
+                method: 'DELETE'
+            })
+                .then(response => {
+                    if (response.ok) {
+                        loadPatients();
+                    } else {
+                        alert('删除失败');
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+    }
+
+    // 关闭模态框
+    function closeModal() {
+        document.getElementById('patientModal').style.display = 'none';
+    }
+
+    // 退出登录
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            window.location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

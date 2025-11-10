@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.DAO.DoctorDAO">
+    <resultMap id="doctorMap" type="com.hospital.DO.Doctor">
+        <id column="D_Id" property="D_Id"/>
+        <result column="D_Name" property="D_Name"/>
+        <result column="D_Password" property="D_Password"/>
+    </resultMap>
+
+    <select id="getDoctorById" resultMap="doctorMap">
+        select * from doctors where D_ID=#{D_Id}
+    </select>
+</mapper>

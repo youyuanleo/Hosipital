@@ -1,0 +1,50 @@
+
+body{
+  margin: 0;
+  padding: 0;
+  background: url("../img/background.jpg") no-repeat ;
+  background-size: cover;
+}
+
+h1{
+  font-weight: bold;
+}
+.id{
+  width: 200px;
+  height: 25px;
+}
+.password{
+  width: 200px;
+  height: 25px;
+}
+.name{
+  width: 200px;
+  height: 25px;
+}
+form{
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+}
+.div_id{
+  margin-bottom: 20px;
+
+}
+.div_name{
+  margin-bottom: 20px;
+}
+.button_div{
+  margin-top: 10px;
+  width: 100%;
+  text-align: center;
+}
+.button{
+  color:white;
+  font-weight: normal;
+  background-color: forestgreen;
+  width: 80px;
+  height: 40px;
+  line-height: 30px;
+  border-radius: 5px;
+}

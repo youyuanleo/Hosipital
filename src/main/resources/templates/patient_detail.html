@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>患者详情</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .welcome-bar {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-message {
+            font-size: 18px;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .patient-detail {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .detail-section {
+            flex: 1;
+            min-width: 300px;
+            margin-right: 20px;
+            margin-bottom: 20px;
+        }
+        .detail-section h3 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            color: #555;
+        }
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .detail-label {
+            width: 150px;
+            font-weight: bold;
+            color: #666;
+        }
+        .detail-value {
+            flex: 1;
+        }
+        .action-buttons {
+            margin-top: 20px;
+            text-align: right;
+        }
+        button {
+            padding: 8px 16px;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            border: none;
+        }
+        .back-btn {
+            background: #6c757d;
+            color: white;
+        }
+        .edit-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        .exam-data-btn {
+            background: #2196F3;
+            color: white;
+        }
+        .time-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .time-info-item {
+            flex: 1;
+            text-align: center;
+        }
+        .time-info-label {
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 欢迎信息栏 -->
+    <div class="welcome-bar">
+        <div class="welcome-message">
+            欢迎回来，<span id="doctorName" th:text="${doctor.d_Name}"></span>医生！
+        </div>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+    </div>
+
+    <h1 id="patientTitle">患者详情</h1>
+
+    <div class="patient-detail" id="patientDetail">
+        <!-- 基本信息 -->
+        <div class="detail-section">
+            <h3>基本信息</h3>
+            <div class="detail-row">
+                <div class="detail-label">患者ID:</div>
+                <div class="detail-value" id="patientId"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">年龄:</div>
+                <div class="detail-value" id="age"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">性别:</div>
+                <div class="detail-value" id="gender"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">首次检查流水号:</div>
+                <div class="detail-value" id="firstExamId"></div>
+            </div>
+        </div>
+
+        <!-- 病史信息 -->
+        <div class="detail-section">
+            <h3>病史信息</h3>
+            <div class="detail-row">
+                <div class="detail-label">高血压病史:</div>
+                <div class="detail-value" id="hypertensionHistory"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">糖尿病史:</div>
+                <div class="detail-value" id="diabetesHistory"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">卒中病史:</div>
+                <div class="detail-value" id="strokeHistory"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">吸烟史:</div>
+                <div class="detail-value" id="smokingHistory"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">房颤史:</div>
+                <div class="detail-value" id="afHistory"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">冠心病史:</div>
+                <div class="detail-value" id="chdHistory"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">饮酒史:</div>
+                <div class="detail-value" id="alcoholHistory"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">血压(毫米汞柱):</div>
+                <div class="detail-value" id="bloodPressure"></div>
+            </div>
+        </div>
+
+        <!-- 治疗信息 -->
+        <div class="detail-section">
+            <h3>治疗信息</h3>
+            <div class="detail-row">
+                <div class="detail-label">降压治疗:</div>
+                <div class="detail-value" id="antihypertensiveTreatment"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">止血治疗:</div>
+                <div class="detail-value" id="hemostaticTreatment"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">降颅压治疗:</div>
+                <div class="detail-value" id="intracranialPressureReduction"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">镇静镇痛治疗:</div>
+                <div class="detail-value" id="sedationAnalgesia"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">脑室引流:</div>
+                <div class="detail-value" id="ventricularDrainage"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">止吐护胃:</div>
+                <div class="detail-value" id="antiemeticGastroprotection"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">营养神经:</div>
+                <div class="detail-value" id="neurotrophy"></div>
+            </div>
+        </div>
+
+        <!-- 评估信息 -->
+        <div class="detail-section">
+            <h3>评估信息</h3>
+            <div class="time-info-row">
+                <div class="time-info-item">
+                    <div class="time-info-label">发病时间</div>
+                    <div class="detail-value" id="onsetTime" th:text="${#temporals.format(examTime, 'yyyy-MM-dd HH:mm:ss')}"></div>
+                </div>
+                <div class="time-info-item">
+                    <div class="time-info-label">是否发生血肿</div>
+                    <div class="detail-value" id="hematomaOccurred" th:text="${isHematoma} ? '是' : '否'"></div>
+                </div>
+                <div class="time-info-item">
+                    <div class="time-info-label">首次血肿是否在48小时内</div>
+                    <div class="detail-value" id="firstHematomaWithin48h" th:text="${HematomaLess48Hours} ? '是' : '否'"></div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">90天mRS评分:</div>
+                <div class="detail-value" id="mrs90days"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">脑出血前mRS评分:</div>
+                <div class="detail-value" id="preBleedingMrs"></div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">AI预测血肿概率:</div>
+                <div class="detail-value" id="probability"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="back-btn" id="backToListBtn">返回列表</button>
+        <button class="exam-data-btn" id="examDataBtn">检查数据</button>
+        <button class="edit-btn" id="editBtn">编辑</button>
+    </div>
+</div>
+
+<script>
+    // 从URL获取患者ID
+    const urlParams = new URLSearchParams(window.location.search);
+    const patientId = urlParams.get('id');
+
+    // 加载患者详情
+    if (patientId) {
+        fetch(`/api/patients/${patientId}`)
+            .then(response => response.json())
+            .then(data => {
+                const patient = data.patient;
+                const probability = data.probability;
+                console.log(data)
+                // 更新标题和基本信息
+                document.getElementById('patientTitle').textContent += ` - ${patient.patientId}`;
+                document.getElementById('patientId').textContent = patient.patientId;
+                document.getElementById('age').textContent = patient.age;
+                document.getElementById('gender').textContent = patient.gender;
+                document.getElementById('firstExamId').textContent = patient.firstExamId || '-';
+
+                // 更新病史信息
+                document.getElementById('hypertensionHistory').textContent =
+                    patient.hypertensionHistory ? '有' : '无';
+                document.getElementById('diabetesHistory').textContent =
+                    patient.diabetesHistory ? '有' : '无';
+                document.getElementById('strokeHistory').textContent =
+                    patient.strokeHistory ? '有' : '无';
+                document.getElementById('smokingHistory').textContent =
+                    patient.smokingHistory ? '有' : '无';
+                document.getElementById('afHistory').textContent =
+                    patient.afHistory ? '有' : '无';
+                document.getElementById('chdHistory').textContent =
+                    patient.chdHistory ? '有' : '无';
+                document.getElementById('alcoholHistory').textContent =
+                    patient.alcoholHistory ? '有' : '无';
+                document.getElementById('bloodPressure').textContent =
+                    patient.bloodPressure || '-';
+
+                // 更新治疗信息
+                document.getElementById('antihypertensiveTreatment').textContent =
+                    patient.antihypertensiveTreatment ? '是' : '否';
+                document.getElementById('hemostaticTreatment').textContent =
+                    patient.hemostaticTreatment ? '是' : '否';
+                document.getElementById('intracranialPressureReduction').textContent =
+                    patient.intracranialPressureReduction ? '是' : '否';
+                document.getElementById('sedationAnalgesia').textContent =
+                    patient.sedationAnalgesia ? '是' : '否';
+                document.getElementById('ventricularDrainage').textContent =
+                    patient.ventricularDrainage ? '是' : '否';
+                document.getElementById('antiemeticGastroprotection').textContent =
+                    patient.antiemeticGastroprotection ? '是' : '否';
+                document.getElementById('neurotrophy').textContent =
+                    patient.neurotrophy ? '是' : '否';
+
+                // 更新评估信息
+                document.getElementById('mrs90days').textContent =
+                    patient.mrs90days || '-';
+                document.getElementById('preBleedingMrs').textContent =
+                    patient.preBleedingMrs || '-';
+
+                // 更新AI预测血肿概率
+                document.getElementById('probability').textContent = probability || '-';
+            })
+    }
+    document.getElementById('backToListBtn').addEventListener('click', function() {
+        window.location.href = '/patient_list';
+    });
+    document.getElementById('examDataBtn').addEventListener('click', function() {
+        window.location.href = `/exam-data?patientId=${patientId}`;
+    });
+    // 退出登录
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            window.location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

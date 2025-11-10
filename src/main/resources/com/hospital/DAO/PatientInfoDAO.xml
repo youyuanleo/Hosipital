@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.DAO.PatientInfoDAO">
+    <resultMap id="BaseResultMap" type="com.hospital.DO.PatientInfo">
+        <id column="patient_id" property="patientId" jdbcType="VARCHAR"/>
+        <result column="first_exam_id" property="firstExamId" jdbcType="VARCHAR"/>
+        <result column="mrs_90days" property="mrs90days" jdbcType="INTEGER"/>
+        <result column="age" property="age" jdbcType="INTEGER"/>
+        <result column="gender" property="gender" jdbcType="VARCHAR"/>
+        <result column="pre_bleeding_mrs" property="preBleedingMrs" jdbcType="INTEGER"/>
+        <result column="hypertension_history" property="hypertensionHistory" jdbcType="BOOLEAN"/>
+        <result column="stroke_history" property="strokeHistory" jdbcType="BOOLEAN"/>
+        <result column="diabetes_history" property="diabetesHistory" jdbcType="BOOLEAN"/>
+        <result column="af_history" property="afHistory" jdbcType="BOOLEAN"/>
+        <result column="chd_history" property="chdHistory" jdbcType="BOOLEAN"/>
+        <result column="smoking_history" property="smokingHistory" jdbcType="BOOLEAN"/>
+        <result column="alcohol_history" property="alcoholHistory" jdbcType="BOOLEAN"/>
+        <result column="onset_to_imaging_hours" property="onsetToImagingHours" jdbcType="FLOAT"/>
+        <result column="blood_pressure" property="bloodPressure" jdbcType="VARCHAR"/>
+        <result column="ventricular_drainage" property="ventricularDrainage" jdbcType="BOOLEAN"/>
+        <result column="hemostatic_treatment" property="hemostaticTreatment" jdbcType="BOOLEAN"/>
+        <result column="intracranial_pressure_reduction" property="intracranialPressureReduction" jdbcType="BOOLEAN"/>
+        <result column="antihypertensive_treatment" property="antihypertensiveTreatment" jdbcType="BOOLEAN"/>
+        <result column="sedation_analgesia" property="sedationAnalgesia" jdbcType="BOOLEAN"/>
+        <result column="antiemetic_gastroprotection" property="antiemeticGastroprotection" jdbcType="BOOLEAN"/>
+        <result column="neurotrophy" property="neurotrophy" jdbcType="BOOLEAN"/>
+        <result column="hematoma_expansion_risk" property="hematomaExpansionRisk" jdbcType="BOOLEAN"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        patient_id, first_exam_id, mrs_90days, age, gender, pre_bleeding_mrs,
+        hypertension_history, stroke_history, diabetes_history, af_history,
+        chd_history, smoking_history, alcohol_history, onset_to_imaging_hours,
+        blood_pressure, ventricular_drainage, hemostatic_treatment,
+        intracranial_pressure_reduction, antihypertensive_treatment,
+        sedation_analgesia, antiemetic_gastroprotection, neurotrophy,
+        hematoma_expansion_risk
+    </sql>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.hospital.DO.PatientInfo">
+        INSERT INTO Patient_Basic_Info (
+        <include refid="Base_Column_List" />
+        ) VALUES (
+        #{patientId}, #{firstExamId}, #{mrs90days}, #{age}, #{gender},
+        #{preBleedingMrs}, #{hypertensionHistory}, #{strokeHistory},
+        #{diabetesHistory}, #{afHistory}, #{chdHistory}, #{smokingHistory},
+        #{alcoholHistory}, #{onsetToImagingHours}, #{bloodPressure},
+        #{ventricularDrainage}, #{hemostaticTreatment},
+        #{intracranialPressureReduction}, #{antihypertensiveTreatment},
+        #{sedationAnalgesia}, #{antiemeticGastroprotection}, #{neurotrophy},
+        #{hematomaExpansionRisk}
+        )
+    </insert>
+
+    <!-- 更新 -->
+    <update id="update" parameterType="com.hospital.DO.PatientInfo">
+        UPDATE Patient_Basic_Info
+        <set>
+            <if test="firstExamId != null">first_exam_id = #{firstExamId},</if>
+            <if test="mrs90days != null">mrs_90days = #{mrs90days},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="preBleedingMrs != null">pre_bleeding_mrs = #{preBleedingMrs},</if>
+            <if test="hypertensionHistory != null">hypertension_history = #{hypertensionHistory},</if>
+            <if test="diabetesHistory != null">diabetes_history = #{diabetesHistory},</if>
+            <if test="smokingHistory != null">smoking_history = #{smokingHistory},</if>
+            <if test="alcoholHistory != null">alcohol_history = #{alcoholHistory},</if>
+            <if test="afHistory != null">af_history = #{afHistory},</if>
+            <if test="chdHistory != null">chd_history = #{chdHistory},</if>
+        </set>
+        WHERE patient_id = #{patientId}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="delete">
+        DELETE FROM Patient_Basic_Info WHERE patient_id = #{patientId}
+    </delete>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM Patient_Basic_Info
+        WHERE patient_id = #{patientId}
+    </select>
+
+    <!-- 查询所有 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM Patient_Basic_Info
+    </select>
+
+    <!-- 条件查询 -->
+    <select id="selectByCondition" parameterType="com.hospital.DO.PatientInfo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM Patient_Basic_Info
+        <where>
+            <if test="patientId != null and patientId != ''">
+                AND patient_id LIKE CONCAT('%', #{patientId}, '%')
+            </if>
+            <if test="age != null">
+                AND age = #{age}
+            </if>
+            <if test="gender != null and gender != ''">
+                AND gender = #{gender}
+            </if>
+            <if test="hypertensionHistory != null">
+                AND hypertension_history = #{hypertensionHistory}
+            </if>
+            <if test="diabetesHistory != null">
+                AND diabetes_history = #{diabetesHistory}
+            </if>
+            <if test="smokingHistory != null">
+                AND smoking_history = #{smokingHistory}
+            </if>
+            <if test="alcoholHistory != null">
+                AND alcohol_history = #{alcoholHistory}
+            </if>
+            <if test="afHistory != null">
+                AND af_history = #{afHistory}
+            </if>
+            <if test="chdHistory != null">
+                AND chd_history = #{chdHistory}
+            </if>
+        </where>
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM Patient_Basic_Info
+        <where>
+            <if test="condition.patientId != null and condition.patientId != ''">
+                AND patient_id LIKE CONCAT('%', #{condition.patientId}, '%')
+            </if>
+            <if test="condition.age != null">
+                AND age = #{condition.age}
+            </if>
+            <if test="condition.gender != null and gender != ''">
+                AND gender = #{condition.gender}
+            </if>
+            <if test="condition.hypertensionHistory != null">
+                AND hypertension_history = #{condition.hypertensionHistory}
+            </if>
+            <if test="condition.diabetesHistory != null">
+                AND diabetes_history = #{condition.diabetesHistory}
+            </if>
+            <if test="condition.smokingHistory != null">
+                AND smoking_history = #{condition.smokingHistory}
+            </if>
+            <if test="condition.alcoholHistory != null">
+                AND alcohol_history = #{condition.alcoholHistory}
+            </if>
+            <if test="condition.afHistory != null">
+                AND af_history = #{condition.afHistory}
+            </if>
+            <if test="condition.chdHistory != null">
+                AND chd_history = #{condition.chdHistory}
+            </if>
+            <!-- 其他查询条件 -->
+        </where>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="selectCount" resultType="int">
+        SELECT COUNT(*)
+        FROM Patient_Basic_Info
+        <where>
+            <if test="condition.patientId != null and condition.patientId != ''">
+                AND patient_id LIKE CONCAT('%', #{condition.patientId}, '%')
+            </if>
+            <if test="condition.age != null">
+                AND age = #{condition.age}
+            </if>
+            <if test="condition.gender != null and gender != ''">
+                AND gender = #{condition.gender}
+            </if>
+            <if test="condition.hypertensionHistory != null">
+                AND hypertension_history = #{condition.hypertensionHistory}
+            </if>
+            <if test="condition.diabetesHistory != null">
+                AND diabetes_history = #{condition.diabetesHistory}
+            </if>
+            <if test="condition.smokingHistory != null">
+                AND smoking_history = #{condition.smokingHistory}
+            </if>
+            <if test="condition.alcoholHistory != null">
+                AND alcohol_history = #{condition.alcoholHistory}
+            </if>
+            <if test="condition.afHistory != null">
+                AND af_history = #{condition.afHistory}
+            </if>
+            <if test="condition.chdHistory != null">
+                AND chd_history = #{condition.chdHistory}
+            </if>
+            <!-- 其他查询条件 -->
+        </where>
+    </select>
+
+
+    <select id="selectFirstExamIdByPatientId" resultType="string">
+        SELECT first_exam_id FROM patient_basic_info
+        WHERE patient_id = #{patientId}
+    </select>
+
+    <select id="selectGapByPatientId" resultType="java.lang.Float">
+        SELECT onset_to_imaging_hours FROM patient_basic_info
+        WHERE patient_id = #{patientId}
+    </select>
+
+</mapper>
